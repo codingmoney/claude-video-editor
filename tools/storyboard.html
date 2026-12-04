@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Storyboard Review</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #14171c; --muted: #5d6673; --line: #e3e6eb;
+    --accent: #4286f3; --accent-ink: #ffffff; --cut: #d64545; --cut-bg: #fdecec; --keep: #2f8f46;
+    --chip: #eef3fe; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115; --panel: #181b21; --ink: #eceef2; --muted: #9aa3b0; --line: #2a2f38;
+      --accent: #5b98f6; --cut: #ef6b6b; --cut-bg: #2b1a1c; --keep: #5cc27a; --chip: #1d2738;
+      --shadow: 0 1px 2px rgba(0,0,0,.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 1280px; margin: 0 auto; padding: 14px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; letter-spacing: -.01em; }
+  .stats { color: var(--muted); font-size: 14px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .stats b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .spacer { flex: 1; }
+  .save { font-size: 13px; color: var(--muted); min-width: 60px; text-align: right; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 8px 14px; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 18px 20px 80px; }
+  .help { display: flex; gap: 10px 22px; flex-wrap: wrap; color: var(--muted); font-size: 14px; margin: 4px 0 18px; }
+  .help span::before { content: attr(data-n); display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--chip); color: var(--accent); font-weight: 700; font-size: 12px; margin-right: 6px; }
+  .player { display: none; margin-bottom: 18px; background: #000; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); position: relative; }
+  .player.on { display: block; }
+  .player video { display: block; width: 100%; max-height: 62vh; background: #000; }
+  .player .close { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,.6); color: #fff; border: 0; }
+  .player .now { position: absolute; left: 12px; top: 10px; color: #fff; background: rgba(0,0,0,.6); border-radius: 6px; padding: 3px 8px; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card-min, 260px), 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; transition: border-color .15s, opacity .15s; }
+  .card.playing { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .card.has-comment { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+  .thumb { position: relative; background: #000; aspect-ratio: var(--aspect, 16/9); cursor: pointer; border: 0; padding: 0; border-radius: 0; width: 100%; display: block; }
+  .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .play { position: absolute; inset: 0; display: grid; place-items: center; }
+  .thumb .play i { width: 46px; height: 46px; border-radius: 50%; background: rgba(0,0,0,.55); display: grid; place-items: center; }
+  .thumb .play i::after { content: ""; border-left: 14px solid #fff; border-top: 9px solid transparent; border-bottom: 9px solid transparent; margin-left: 4px; }
+  .thumb .dur { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.7); color: #fff; font-size: 12px; padding: 2px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+  .thumb .num { position: absolute; left: 8px; top: 8px; background: rgba(0,0,0,.7); color: #fff; font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+  .card.cut .thumb img { opacity: .35; filter: grayscale(1); }
+  .body { padding: 12px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .badge { background: var(--cut-bg); color: var(--cut); font-weight: 600; border-radius: 999px; padding: 1px 8px; font-size: 12px; }
+  .text { margin: 0; font-size: 14.5px; }
+  .card.cut .text { text-decoration: line-through; color: var(--muted); }
+  .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; align-self: flex-start; }
+  .toggle button { border: 0; border-radius: 0; padding: 5px 12px; font-size: 13px; background: transparent; color: var(--muted); }
+  .toggle button.on.k { background: color-mix(in srgb, var(--keep) 16%, transparent); color: var(--keep); font-weight: 600; }
+  .toggle button.on.c { background: var(--cut-bg); color: var(--cut); font-weight: 600; }
+  textarea { width: 100%; resize: vertical; min-height: 58px; font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  textarea::placeholder { color: var(--muted); }
+  .general { margin-top: 26px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .general h2 { font-size: 15px; margin: 0 0 8px; }
+  .done { max-width: 560px; margin: 18vh auto; text-align: center; padding: 0 20px; }
+  .done h1 { font-size: 26px; margin-bottom: 8px; }
+  .done p { color: var(--muted); }
+  @media (max-width: 600px) { .bar { padding: 12px 16px; } main { padding: 14px 16px 60px; } .stats { font-size: 13px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1 id="title">Storyboard</h1>
+    <div class="stats">
+      <span>Clips kept <b id="sKept">–</b></span>
+      <span>Edit length <b id="sLen">–</b></span>
+      <span>Original <b id="sOrig">–</b></span>
+    </div>
+    <div class="spacer"></div>
+    <span class="save" id="saveState"></span>
+    <button id="playAll">▶ Play the edit</button>
+    <button class="primary" id="finish">Finish review</button>
+  </div>
+</header>
+<main id="main">
+  <div class="help">
+    <span data-n="1">Click a picture to play that clip</span>
+    <span data-n="2">Switch Keep / Cut</span>
+    <span data-n="3">Comment on any clip that needs a change</span>
+    <span data-n="4">Click Finish review</span>
+  </div>
+  <div class="player" id="player">
+    <span class="now" id="now"></span>
+    <button class="close" id="closePlayer">Close</button>
+    <video id="big" playsinline controls preload="metadata"></video>
+  </div>
+  <div class="grid" id="grid"></div>
+  <section class="general">
+    <h2>Notes on the whole video</h2>
+    <textarea id="general" placeholder="e.g. Make the music quieter, add a title at the start: “I suck at video editing”"></textarea>
+  </section>
+</main>
+<script>
+const state = { clips: [], review: {}, general: "", project: null };
+const $ = (s) => document.querySelector(s);
+const fmt = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s.toFixed(1).padStart(4, "0")}`; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function load() {
+  const r = await fetch("/api/data").then((r) => r.json());
+  state.project = r.project;
+  state.clips = r.cuts.clips;
+  document.title = `Storyboard · ${r.project.name}`;
+  $("#title").textContent = r.project.name;
+  $("#sOrig").textContent = fmt(r.project.duration);
+  const portrait = r.project.height > r.project.width;
+  document.documentElement.style.setProperty("--aspect", `${r.project.width}/${r.project.height}`);
+  document.documentElement.style.setProperty("--card-min", portrait ? "220px" : "280px");
+  for (const c of state.clips) {
+    const saved = r.review?.clips?.[c.id];
+    state.review[c.id] = { keep: saved ? saved.keep : c.keep, comment: saved ? saved.comment || "" : "" };
+  }
+  state.general = r.review?.general || "";
+  $("#general").value = state.general;
+  render();
+}
+
+function render() {
+  const g = $("#grid");
+  g.innerHTML = "";
+  state.clips.forEach((c, i) => {
+    const rv = state.review[c.id];
+    const el = document.createElement("article");
+    el.className = "card";
+    el.id = `card-${c.id}`;
+    el.innerHTML = `
+      <button class="thumb" aria-label="Play clip ${i + 1}">
+        <img loading="lazy" src="/thumbs/${c.id}.jpg" alt="">
+        <span class="play"><i></i></span>
+        <span class="num">${i + 1}</span>
+        <span class="dur">${(c.end - c.start).toFixed(1)}s</span>
+      </button>
+      <div class="body">
+        <div class="meta"><span>${fmt(c.start)} – ${fmt(c.end)}</span>${c.reason && !c.keep ? `<span class="badge">Suggested cut: ${esc(c.reason)}</span>` : ""}</div>
+        <p class="text">${esc(c.text)}</p>
+        <div class="toggle" role="group" aria-label="Keep or cut">
+          <button class="k" data-v="1">Keep</button><button class="c" data-v="0">Cut</button>
+        </div>
+        <textarea placeholder="Comment for Claude (optional): e.g. cut the first sentence, zoom in, add text…" aria-label="Comment on clip ${i + 1}"></textarea>
+      </div>`;
+    const ta = el.querySelector("textarea");
+    ta.value = rv.comment;
+    ta.addEventListener("input", () => { rv.comment = ta.value; paint(el, c); queueSave(); });
+    el.querySelectorAll(".toggle button").forEach((b) =>
+      b.addEventListener("click", () => { rv.keep = b.dataset.v === "1"; paint(el, c); stats(); queueSave(); })
+    );
+    el.querySelector(".thumb").addEventListener("click", () => playInline(el, c));
+    paint(el, c);
+    g.appendChild(el);
+  });
+  stats();
+}
+
+function paint(el, c) {
+  const rv = state.review[c.id];
+  el.classList.toggle("cut", !rv.keep);
+  el.classList.toggle("has-comment", !!rv.comment.trim());
+  el.querySelector(".k").classList.toggle("on", rv.keep);
+  el.querySelector(".c").classList.toggle("on", !rv.keep);
+}
+
+function stats() {
+  const kept = state.clips.filter((c) => state.review[c.id].keep);
+  $("#sKept").textContent = `${kept.length}/${state.clips.length}`;
+  $("#sLen").textContent = fmt(kept.reduce((s, c) => s + c.end - c.start, 0));
+}
+
+// ---- playback -------------------------------------------------------------
+let inline = null;
+function stopInline() {
+  if (!inline) return;
+  inline.video.pause();
+  inline.video.replaceWith(inline.img);
+  inline.card.classList.remove("playing");
+  inline = null;
+}
+function playInline(card, c) {
+  stopSequence();
+  if (inline && inline.card === card) return stopInline();
+  stopInline();
+  const img = card.querySelector(".thumb img");
+  const v = document.createElement("video");
+  v.src = "/media"; v.playsInline = true; v.preload = "auto";
+  v.addEventListener("loadedmetadata", () => { v.currentTime = c.start; v.play(); }, { once: true });
+  v.addEventListener("timeupdate", () => { if (v.currentTime >= c.end) { v.pause(); stopInline(); } });
+  img.replaceWith(v);
+  card.classList.add("playing");
+  inline = { card, img, video: v };
+}
+
+const big = $("#big");
+let seq = null;
+function stopSequence() {
+  if (!seq) return;
+  big.pause();
+  document.querySelectorAll(".card.playing").forEach((e) => e.classList.remove("playing"));
+  seq = null;
+}
+function playClip(i) {
+  const kept = seq.list;
+  if (i >= kept.length) { stopSequence(); $("#now").textContent = "End of edit"; return; }
+  seq.i = i;
+  const c = kept[i];
+  document.querySelectorAll(".card.playing").forEach((e) => e.classList.remove("playing"));
+  document.getElementById(`card-${c.id}`)?.classList.add("playing");
+  $("#now").textContent = `Clip ${state.clips.indexOf(c) + 1}`;
+  big.currentTime = c.start;
+  big.play();
+}
+big.addEventListener("timeupdate", () => {
+  if (!seq) return;
+  const c = seq.list[seq.i];
+  if (big.currentTime >= c.end - 0.02) playClip(seq.i + 1);
+});
+$("#playAll").addEventListener("click", () => {
+  stopInline();
+  const list = state.clips.filter((c) => state.review[c.id].keep);
+  if (!list.length) return;
+  $("#player").classList.add("on");
+  seq = { list, i: 0 };
+  if (!big.src) { big.src = "/media"; big.addEventListener("loadedmetadata", () => playClip(0), { once: true }); }
+  else playClip(0);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+$("#closePlayer").addEventListener("click", () => { stopSequence(); $("#player").classList.remove("on"); });
+
+// ---- saving ---------------------------------------------------------------
+let t = null;
+function payload() { return { general: $("#general").value, clips: state.review }; }
+function queueSave() {
+  $("#saveState").textContent = "Saving…";
+  clearTimeout(t);
+  t = setTimeout(async () => {
+    try {
+      await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload()) });
+      $("#saveState").textContent = "Saved";
+    } catch { $("#saveState").textContent = "Not saved"; }
+  }, 500);
+}
+$("#general").addEventListener("input", queueSave);
+$("#finish").addEventListener("click", async () => {
+  const n = Object.values(state.review).filter((r) => r.comment.trim()).length;
+  const cuts = Object.values(state.review).filter((r) => !r.keep).length;
+  try {
+    await fetch("/api/finish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload()) });
+  } catch { alert("Couldn't reach Claude's review server. Is it still running?"); return; }
+  document.querySelector("header").remove();
+  $("#main").outerHTML = `<div class="done"><h1>Review sent ✓</h1>
+    <p>${n} comment${n === 1 ? "" : "s"}, ${cuts} clip${cuts === 1 ? "" : "s"} cut. Go back to Claude: it is applying your changes now.</p>
+    <p>You can close this tab.</p></div>`;
+});
+load();
+</script>
+</body>
+</html>

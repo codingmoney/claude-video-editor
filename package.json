@@ -1,0 +1,14 @@
+{
+  "name": "claude-video-editor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Edit talking-head videos by chatting with Claude: transcribe, cut, clean audio, captions, music, Shorts.",
+  "type": "module",
+  "engines": { "node": ">=22.19" },
+  "scripts": {
+    "check": "node tools/check.mjs"
+  },
+  "devDependencies": {
+    "hyperframes": "0.10.15"
+  }
+}

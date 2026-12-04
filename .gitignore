@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+# your own videos and edits stay on your computer
+input/*
+!input/.gitkeep
+projects/*
+!projects/.gitkeep
+output/*
+!output/.gitkeep
+music/*
+!music/.gitkeep
