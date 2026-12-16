@@ -15,7 +15,7 @@ Read the kept clips (`node tools/clip.mjs <p> list`). Choose `shorts_count` mome
 - **Has a payoff**: a tip, an answer, a punchline or a clear takeaway. End right after it.
 - Doesn't overlap another Short.
 
-Start and end on clip boundaries (use the clips' `start` and `end`). A Short can span several neighbouring clips.
+Start and end on clip boundaries (copy the clips' exact `start` and `end` from `cuts.json`, not the rounded times in the list). A Short can span several neighbouring clips.
 
 Write `projects/<p>/shorts.json`:
 ```json
@@ -37,11 +37,15 @@ node tools/build.mjs <p> --short s1
 ```
 This writes `projects/<p>/shorts/s1.html` (1080×1920) and `shorts/s1.srt`. To review, the HyperFrames Studio preview (see edit-video step 6) lists every composition in the left panel. The person picks `shorts/s1.html` there.
 
+Check the cuts before rendering: `node tools/verify.mjs <p> --short s1 --before-render`.
+
 ## 3. Render
 
 ```bash
 node tools/render.mjs <p> --short s1
 ```
 Output: `output/<p>-short-s1.mp4` (+ `.srt`). Shorts are short, so they render in about a minute each. Run several one after another, not in parallel.
+
+Then check each one with `node tools/verify.mjs <p> --short s1` and look at its frames: the hook and captions must not cover the face, and the speaker must be in the crop (adjust `focus_x`). See edit-video steps 5 and 7.
 
 Finish with the list of files and each Short's hook or first line, which the person can use as the post caption.

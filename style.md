@@ -39,3 +39,8 @@ export_srt: yes               # also save a .srt subtitle file for YouTube
 shorts_count: 3
 shorts_min_seconds: 20
 shorts_max_seconds: 60
+
+## My rules
+# Things Claude should always do in your videos, one per line, starting with "- ".
+# Claude offers to add your notes here after an edit. You can add, change or delete lines yourself.
+# Example:  - Never zoom in on the first clip.

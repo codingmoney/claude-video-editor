@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ROOT, die, hf, probe, projectDir, readStyle, run, slugify, writeJSON, round } from "./lib.mjs";
+import { restoreTimes, writeCompactAudio } from "./audio.mjs";
 
 const args = process.argv.slice(2);
 const flag = (f) => {
@@ -68,10 +69,15 @@ run("ffmpeg", [
 // ---- 2. transcribe ---------------------------------------------------------
 console.log("▸ Transcribing (word-level timestamps). The first run downloads the speech model.");
 const lang = String(style.language || "en");
-const tArgs = ["transcribe", source, "--dir", dir, "--json"];
+const speech = path.join(dir, "speech.wav");
+const timing = writeCompactAudio(source, speech);
+const tArgs = ["transcribe", speech, "--dir", dir, "--json"];
 if (lang !== "en") tArgs.push("--model", "small", "--language", lang);
 hf(tArgs, { capture: true });
 if (!fs.existsSync(path.join(dir, "transcript.json"))) die("Transcription did not produce transcript.json");
+fs.rmSync(speech, { force: true });
+const words = restoreTimes(JSON.parse(fs.readFileSync(path.join(dir, "transcript.json"), "utf8")), timing);
+writeJSON(path.join(dir, "transcript.json"), words);
 
 const out = probe(source);
 writeJSON(path.join(dir, "project.json"), {
@@ -85,6 +91,5 @@ writeJSON(path.join(dir, "project.json"), {
   createdAt: new Date().toISOString(),
 });
 
-const words = JSON.parse(fs.readFileSync(path.join(dir, "transcript.json"), "utf8"));
 console.log(`\n✓ Prepped: ${out.width}×${out.height}, ${out.duration.toFixed(1)}s, ${words.length} words`);
 console.log(`PROJECT=${project}`);

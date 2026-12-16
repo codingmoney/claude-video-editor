@@ -3,11 +3,13 @@
 **Edit your videos by chatting with Claude.** Drop in a raw recording, and Claude:
 
 - 🎧 cleans up your audio (noise reduction + YouTube loudness)
-- ✂️ cuts the long pauses, filler words and retakes
+- ✂️ cuts the long pauses, filler words, stutters and retakes, without clipping your words
 - 🗂️ shows you a **storyboard** where you comment directly on any clip that needs a change
 - 💬 adds word-by-word captions, music, zooms and titles
+- 🔍 checks its own work before you see it: cuts, captions, missing words and loudness
 - 🎬 opens the edit in **HyperFrames Studio** for a final watch
 - 📱 renders the final video, a subtitle file for YouTube, and vertical Shorts
+- 🧠 remembers your notes, so you don't have to repeat them on the next video
 
 Made by **Coding Money**: [YouTube](https://youtube.com/@codingmoney) · [codingmoney.com](https://www.codingmoney.com)
 
@@ -39,6 +41,8 @@ Claude does the rough cut, then opens the storyboard for you to review. When you
 ## Make it yours
 
 Open **`style.md`** and change any value: pause length, music volume, caption colour and size, how many Shorts. Or just tell Claude: *"make the captions yellow and one word at a time."*
+
+After an edit, Claude offers to remember your notes for next time. They're saved under **My rules** at the bottom of `style.md`, where you can change or delete them.
 
 Want a setting for one video only? Ask Claude to put it in that video's own `style.md`.
 
