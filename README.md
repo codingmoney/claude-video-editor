@@ -13,6 +13,10 @@
 
 Made by **Coding Money**: [YouTube](https://youtube.com/@codingmoney) · [codingmoney.com](https://www.codingmoney.com)
 
+[![Watch: How to Edit Videos with Claude AI in 3 Steps](https://img.youtube.com/vi/-nw0Bbr5E10/maxresdefault.jpg)](https://youtu.be/-nw0Bbr5E10)
+
+▶️ **Watch the 8-min tutorial:** [How to Edit Videos with Claude AI in 3 Steps](https://youtu.be/-nw0Bbr5E10)
+
 ---
 
 ## Quick start
